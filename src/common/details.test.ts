@@ -110,3 +110,40 @@ test('invalid optional results do not break a movie with no related titles', asy
   assert.deepEqual(data?.similar, [])
   assert.deepEqual(data?.film.videos, [])
 })
+
+test('stronger matches from recommendations outrank weak similarities with localized genre casing', async (t) => {
+  process.env.TMDB_API_KEY = 'test-key'
+  t.after(() => {
+    delete process.env.TMDB_API_KEY
+  })
+  const matches = Array.from({ length: 12 }, (_, i) => ({
+    id: i + 100,
+    title: 'Other ' + i,
+    genre_ids: [80],
+  }))
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      id: 10,
+      title: 'Example',
+      genres: [
+        { id: 80, name: 'криминал' },
+        { id: 878, name: 'фантастика' },
+        { id: 28, name: 'боевик' },
+      ],
+      similar: {
+        results: [{ id: 3, title: 'Unrelated', genre_ids: [35] }, ...matches],
+      },
+      recommendations: {
+        results: [
+          { id: 25, title: 'Close', genre_ids: [878, 28] },
+          { id: 26, title: 'Closest', genre_ids: [80, 878, 28] },
+        ],
+      },
+    }),
+  )
+  const data = await movie(10)
+  assert.deepEqual(
+    data?.similar.map((m) => m.id),
+    [26, 25, 100, 101, 102, 103, 104, 105, 106, 107],
+  )
+})

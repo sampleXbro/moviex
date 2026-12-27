@@ -32,7 +32,7 @@ interface TmdbFilm {
   vote_average?: number
   poster_path?: string | null
   genre_ids?: number[]
-  genres?: { name: string }[]
+  genres?: { id?: number; name: string }[]
   overview?: string
   budget?: number
   adult?: boolean
@@ -56,7 +56,7 @@ function normalize(f: TmdbFilm): Movie {
     rating: typeof f.vote_average === 'number' ? f.vote_average : 0,
     genres: Array.isArray(f.genres)
       ? f.genres
-          .map((g) => g?.name)
+          .map((g) => (g?.id && genres[g.id]) || g?.name)
           .filter((name) => typeof name === 'string' && name.trim())
       : Array.isArray(f.genre_ids)
         ? f.genre_ids.map((id) => genres[id]).filter(Boolean)
@@ -139,7 +139,7 @@ export function search(query: string, page: number): Promise<Results> {
 
 function related(data: TmdbFilm): Movie[] {
   const movies: Movie[] = []
-  for (const page of [data.similar, data.recommendations]) {
+  for (const page of [data.recommendations, data.similar]) {
     if (!Array.isArray(page?.results)) continue
     for (const item of page.results) {
       if (

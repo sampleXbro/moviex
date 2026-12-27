@@ -16,7 +16,7 @@ Use Node.js 24+ and npm. Run `npm ci`, then `npm run dev` and open [localhost:30
 
 ## Movie details
 
-Moviex requests similar films, recommendations and video references together with the TMDB detail record. It shows up to ten unique suggestions, falling back to the local collection ranked by shared genres when needed.
+Moviex requests similar films, recommendations and video references together with the TMDB detail record. It ranks both lists by shared genres and shows up to ten distinct films. When no suggestions are available, it ranks the local collection instead.
 
 Video availability is checked in the viewer’s browser when the video section approaches the viewport. Each batch checks YouTube oEmbed and cues matching IDs in a single non-playing, privacy-enhanced iframe. Only cued videos with a positive duration are listed. Playback starts on selection. A subsequent player error removes that video and suppresses it in the tab for five minutes. YouTube can still enforce sign-in, age or region restrictions at playback time.
 

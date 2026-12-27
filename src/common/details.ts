@@ -42,27 +42,27 @@ export function videoCandidates(
   return Array.from(videos.values())
 }
 
-function matchingGenres(film: Movie): MovieCard[] {
-  return collection
-    .map((movie) => ({
-      movie,
-      score: movie.genres.filter((g) => film.genres.includes(g)).length,
-    }))
-    .filter((item) => item.score > 0 && item.movie.id !== film.id)
-    .sort((a, b) => b.score - a.score)
-    .map((item) => item.movie)
-}
-
 export function details(
   film: Movie,
   candidates: MovieCard[] = [],
 ): MovieDetails {
+  const local = candidates.length === 0
+  const source = local ? collection : candidates
+  const sourceGenres = new Set(film.genres.map((g) => g.toLowerCase()))
+  // Preserve the provider's ordering for equally close matches.
+  const ranked = source
+    .map((movie) => ({
+      movie,
+      score: movie.genres.filter((g) => sourceGenres.has(g.toLowerCase()))
+        .length,
+    }))
+    .sort((a, b) => b.score - a.score)
   const seen = new Set([film.id])
   const similar: MovieCard[] = []
-  for (const m of candidates.length ? candidates : matchingGenres(film)) {
-    if (seen.has(m.id)) continue
-    seen.add(m.id)
-    const { id, title, release, rating, genres, poster } = m
+  for (const { movie, score } of ranked) {
+    if (seen.has(movie.id) || (local && score === 0)) continue
+    seen.add(movie.id)
+    const { id, title, release, rating, genres, poster } = movie
     similar.push({ id, title, release, rating, genres, poster })
     if (similar.length === limit) break
   }
