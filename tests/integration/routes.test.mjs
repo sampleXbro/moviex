@@ -96,3 +96,21 @@ test('both sitemaps describe only the available fallback pages', async () => {
     assert.ok(xml.includes('/movies/' + category + '/2</loc>'))
   }
 })
+
+test('detail pages expose related movie links without unverified player controls', async () => {
+  const response = await fetch(base + '/movies/693134')
+  const html = await response.text()
+  const related = html.match(
+    /<section[^>]*class="similar"[^>]*>([\s\S]*?)<\/section>/,
+  )?.[1]
+  assert.ok(related)
+  assert.match(related, /Похожие фильмы/)
+  const links = Array.from(related.matchAll(/href="\/movies\/(\d+)"/g), (m) =>
+    Number(m[1]),
+  )
+  assert.ok(links.includes(438631))
+  assert.ok(!links.includes(693134))
+  assert.equal(links.length, new Set(links).size)
+  assert.doesNotMatch(html, /<iframe|class="video"/)
+  assert.equal((await fetch(base + '/movies/' + links[0])).status, 200)
+})

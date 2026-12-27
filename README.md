@@ -14,6 +14,12 @@ Use Node.js 24+ and npm. Run `npm ci`, then `npm run dev` and open [localhost:30
 - Vercel runs the Next.js preset with the repository root as the project root. Set the server credential in Preview and Production. Redeploy after changing variables. The production branch is `master`. Update `public/robots.txt` if changing the production domain.
 - For Docker, export the variable in the runtime environment before using `./build_and_run_moviex_docker.sh`.
 
+## Movie details
+
+Moviex requests similar films, recommendations and video references together with the TMDB detail record. It shows up to ten unique suggestions, falling back to the local collection ranked by shared genres when needed.
+
+Video availability is checked in the viewer’s browser when the video section approaches the viewport. Each batch checks YouTube oEmbed and cues matching IDs in a single non-playing, privacy-enhanced iframe. Only cued videos with a positive duration are listed. Playback starts on selection. A subsequent player error removes that video and suppresses it in the tab for five minutes. YouTube can still enforce sign-in, age or region restrictions at playback time.
+
 ## Credits
 
 Movie data and images courtesy of [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.

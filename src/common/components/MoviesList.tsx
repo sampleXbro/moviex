@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { Movie } from '../types'
+import type { MovieCard } from '../types'
 import Poster from './Poster'
 
 export function Rating({ value }: { value: number }) {
@@ -10,7 +10,13 @@ export function Rating({ value }: { value: number }) {
   )
 }
 
-export default function MoviesList({ movies }: { movies: Movie[] }) {
+export default function MoviesList({
+  movies,
+  related = false,
+}: {
+  movies: MovieCard[]
+  related?: boolean
+}) {
   return (
     <div className='films'>
       {movies.map((film, i) => (
@@ -21,10 +27,10 @@ export default function MoviesList({ movies }: { movies: Movie[] }) {
           prefetch={false}
         >
           <div className='art'>
-            <Poster film={film} priority={i < 4} />
+            <Poster film={film} priority={!related && i < 4} />
             <Rating value={film.rating} />
           </div>
-          <h2>{film.title}</h2>
+          {related ? <h3>{film.title}</h3> : <h2>{film.title}</h2>}
           <div className='metadata'>
             {[film.release.slice(0, 4), film.genres[0]]
               .filter(Boolean)

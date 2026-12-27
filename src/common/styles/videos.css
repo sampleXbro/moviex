@@ -1,0 +1,72 @@
+.videos {
+  position: relative;
+}
+.videos h2 {
+  margin-bottom: 12px;
+}
+.video-check {
+  position: absolute;
+  width: min(360px, 100%);
+  height: 205px;
+  pointer-events: none;
+  visibility: hidden;
+}
+.video-check iframe,
+.player iframe {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: 100%;
+}
+.player {
+  aspect-ratio: 16/9;
+  min-height: 200px;
+  margin-bottom: 12px;
+  background: #191f26;
+}
+.video-row {
+  border-bottom: 1px solid var(--line);
+}
+.video {
+  display: flex;
+  width: 100%;
+  padding: 13px 0;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.video-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink);
+  background: #ffe5bd;
+  font-size: 14px;
+}
+.video:hover .video-icon,
+.video[aria-expanded='true'] .video-icon {
+  background: var(--accent);
+}
+.video[aria-expanded='true'] .video-icon {
+  font-size: 22px;
+}
+.duration {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.more-videos {
+  margin-top: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

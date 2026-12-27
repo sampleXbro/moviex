@@ -1,6 +1,7 @@
+import { details, videoCandidates, type VideoCandidate } from './details.ts'
 import { collection } from './collection.ts'
 import { configured, tmdb, TmdbError } from './tmdb.ts'
-import type { Category, Movie, Results } from './types.ts'
+import type { Category, Movie, MovieDetails, Results } from './types.ts'
 
 const genres: Record<number, string> = {
   28: 'Боевик',
@@ -34,9 +35,10 @@ interface TmdbFilm {
   genres?: { name: string }[]
   overview?: string
   budget?: number
-  videos?: {
-    results: { site: string; key: string; name: string; type: string }[]
-  }
+  adult?: boolean
+  videos?: { results: VideoCandidate[] }
+  similar?: TmdbPage
+  recommendations?: TmdbPage
 }
 export interface TmdbPage {
   results: TmdbFilm[]
@@ -50,21 +52,19 @@ function normalize(f: TmdbFilm): Movie {
     id: f.id,
     title: f.title,
     original: f.original_title ?? '',
-    release: f.release_date ?? '',
-    rating: f.vote_average ?? 0,
-    genres:
-      f.genres?.map((g) => g.name) ??
-      f.genre_ids?.map((id) => genres[id]).filter(Boolean) ??
-      [],
-    poster: f.poster_path ?? null,
+    release: typeof f.release_date === 'string' ? f.release_date : '',
+    rating: typeof f.vote_average === 'number' ? f.vote_average : 0,
+    genres: Array.isArray(f.genres)
+      ? f.genres
+          .map((g) => g?.name)
+          .filter((name) => typeof name === 'string' && name.trim())
+      : Array.isArray(f.genre_ids)
+        ? f.genre_ids.map((id) => genres[id]).filter(Boolean)
+        : [],
+    poster: typeof f.poster_path === 'string' ? f.poster_path : null,
     overview: f.overview ?? '',
     budget: f.budget || null,
-    videos: (f.videos?.results ?? [])
-      .filter((v) => v.site === 'YouTube' && /^[\w-]{11}$/.test(v.key))
-      .sort(
-        (a, b) => Number(b.type === 'Trailer') - Number(a.type === 'Trailer'),
-      )
-      .map(({ key, name }) => ({ key, name })),
+    videos: videoCandidates(f.videos?.results),
   }
 }
 
@@ -137,20 +137,40 @@ export function search(query: string, page: number): Promise<Results> {
   return list('popular', page, query.trim())
 }
 
-export async function movie(id: number): Promise<Movie | null> {
-  const saved = collection.find((m) => m.id === id) ?? null
-  if (!configured()) return saved
+function related(data: TmdbFilm): Movie[] {
+  const movies: Movie[] = []
+  for (const page of [data.similar, data.recommendations]) {
+    if (!Array.isArray(page?.results)) continue
+    for (const item of page.results) {
+      if (
+        !item ||
+        item.adult ||
+        item.id === data.id ||
+        !Number.isSafeInteger(item.id) ||
+        item.id <= 0 ||
+        typeof item.title !== 'string' ||
+        !item.title.trim()
+      )
+        continue
+      movies.push(normalize(item))
+    }
+  }
+  return movies
+}
+
+export async function movie(id: number): Promise<MovieDetails | null> {
+  const saved = collection.find((m) => m.id === id)
+  if (!configured()) return saved ? details(saved) : null
   try {
-    return normalize(
-      await tmdb<TmdbFilm>('movie/' + id, {
-        language: 'ru-RU',
-        append_to_response: 'videos',
-        include_video_language: 'ru,en',
-      }),
-    )
+    const data = await tmdb<TmdbFilm>('movie/' + id, {
+      language: 'ru-RU',
+      append_to_response: 'videos,similar,recommendations',
+      include_video_language: 'ru,en',
+    })
+    return details(normalize(data), related(data))
   } catch (error) {
     if (error instanceof TmdbError && error.status === 404) return null
     if (!saved) throw error
-    return saved
+    return details(saved)
   }
 }

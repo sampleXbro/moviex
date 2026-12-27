@@ -1,5 +1,6 @@
 @import './layout.css';
 @import './movies.css';
+@import './videos.css';
 
 :root {
   --ink:#191f26;
@@ -31,7 +32,7 @@ h2 { font-size:1.25rem; line-height:1.25 }
 .button[aria-pressed=true] { background:var(--ink); color:#fff }
 .account { margin:4vh auto; padding:clamp(20px,4vw,48px); max-width:540px; background:white; border-radius:16px }
 [role=alert] { color:#ab2917 }
-.source,.video { display:block; margin-top:16px; text-decoration:underline; text-underline-offset:4px }
+.source { display:block; margin-top:16px; text-decoration:underline; text-underline-offset:4px }
 .metadata { color:var(--muted); font-size:.93rem }
 .wrap { width:min(1250px,92%); margin:auto }
 main.wrap { min-height:76vh; padding:clamp(24px,4vw,48px) 0 }

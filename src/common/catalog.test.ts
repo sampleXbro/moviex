@@ -31,7 +31,7 @@ test('no key needed to browse, sort, search and open each film', async () => {
     for (const entry of (await catalog('popular', p)).movies) {
       assert(!ids.has(entry.id))
       ids.add(entry.id)
-      assert.deepEqual(await movie(entry.id), entry)
+      assert.deepEqual((await movie(entry.id))?.film, entry)
     }
   }
   assert.equal((await catalog('popular', popular.pages + 1)).movies.length, 0)
@@ -80,7 +80,7 @@ test('upstream errors use the collection without masking real 404s or leaking cr
   )
   for (status of [401, 429, 503]) {
     assert.equal((await catalog('popular', 1)).source, 'collection')
-    assert.equal((await movie(27205))?.title, 'Начало')
+    assert.equal((await movie(27205))?.film.title, 'Начало')
     await assert.rejects(tmdb('movie/1'), { message: 'TMDB ' + status })
   }
   status = 404

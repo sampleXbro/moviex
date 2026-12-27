@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import type { Movie } from '../types'
+import type { MovieCard } from '../types'
 
 export default function Poster({
   film,
   priority = false,
   small = false,
 }: {
-  film: Movie
+  film: MovieCard
   priority?: boolean
   small?: boolean
 }) {

@@ -19,3 +19,12 @@ export interface Results {
   pages: number
   source: 'collection' | 'tmdb'
 }
+
+export type MovieCard = Pick<
+  Movie,
+  'id' | 'title' | 'release' | 'rating' | 'poster' | 'genres'
+>
+export interface MovieDetails {
+  film: Movie
+  similar: MovieCard[]
+}
