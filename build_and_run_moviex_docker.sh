@@ -1,15 +1,9 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-image=$( sudo docker images -q moviex )
-
-if [[ -n "$image" ]]; then
-  #stop all containers
-  sudo docker stop $(sudo docker ps -aq)
-  #remove all containers
-  sudo docker rm $(sudo docker ps -aq)
-  #remove images
-  sudo docker rmi $(sudo docker images -q)
+docker build -t moviex .
+if docker container inspect next-moviex >/dev/null 2>&1; then
+  docker stop next-moviex
 fi
-
-sudo docker build . -t moviex
-sudo docker run --rm -d --name next-moviex -p 3000:3000 moviex
+docker run --rm -d --name next-moviex -p 3000:3000 \
+  -e TMDB_API_KEY -e TMDB_READ_TOKEN moviex

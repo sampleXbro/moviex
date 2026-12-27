@@ -1,30 +1,25 @@
-# This is a basic workflow to help you get started with Actions
-
 name: CI
-
-# Controls when the workflow will run
 on:
-  # Triggers the workflow on push or pull request events but only for the master branch
   push:
-    branches: [ master ]
+    branches: [master]
   pull_request:
-    branches: [ master ]
+    branches: [master]
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+permissions:
+  contents: read
+
 jobs:
-  # This workflow contains a single job called "build"
-  test_print:
-    # The type of runner that the job will run on
+  verify:
     runs-on: ubuntu-latest
-    # Steps represent a sequence of tasks that will be executed as part of the job
+    timeout-minutes: 10
     steps:
-      - name: Set branch variable
-        run: |
-          export BRANCH_NAME=${GITHUB_REF#refs/heads/}
-          echo "BRANCH=$(echo ${BRANCH_NAME} | tr / -)" >> $GITHUB_ENV
-          echo "SERVER_NAME=$(echo ${BRANCH_NAME^^}_SERVER | tr / -)" >> $GITHUB_ENV
-      - name: Print current branch name
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')
-        run: |
-          echo $SERVER_NAME
-          echo "ubuntu@${{secrets[env.SERVER_NAME]}}"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:integration

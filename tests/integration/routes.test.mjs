@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import { before, after, test } from 'node:test'
+import next from 'next'
+
+process.env.TMDB_API_KEY = ''
+process.env.TMDB_READ_TOKEN = ''
+const app = next({ dev: false })
+const server = createServer(app.getRequestHandler())
+let base
+before(async () => {
+  await app.prepare()
+  await new Promise((resolve, reject) =>
+    server.once('error', reject).listen(0, '127.0.0.1', resolve),
+  )
+  base = 'http://127.0.0.1:' + server.address().port
+})
+after(async () => {
+  server.closeAllConnections()
+  server.close()
+  await app.close()
+})
+
+test('landing page redirects to a populated, server-rendered catalog', async () => {
+  const response = await fetch(base)
+  assert.equal(response.status, 200)
+  assert.equal(response.url, base + '/movies/popular/1')
+  assert.match(await response.text(), /href="\/movies\/27205"/)
+  for (const path of [
+    '/movies/top-rated/2',
+    '/movies/27205',
+    '/favorite',
+    '/sign-in',
+  ]) {
+    const page = await fetch(base + path)
+    assert.equal(page.status, 200, path)
+  }
+})
+
+test('bad page numbers and missing movies do not cause server errors', async () => {
+  for (const path of [
+    '/movies/popular/0',
+    '/movies/top-rated/501',
+    '/movies/none',
+    '/movies/99999999',
+  ]) {
+    const page = await fetch(base + path)
+    assert.equal(page.status, 404, path)
+  }
+})
+
+test('search validates inputs, responds with matching results and blocks writes', async () => {
+  const data = await (await fetch(base + '/api/search?q=Inception')).json()
+  assert.equal(data.source, 'collection')
+  assert.deepEqual(
+    data.movies.map((m) => m.id),
+    [27205],
+  )
+  for (const query of ['', '?q=%20', '?q=film&page=1.5', '?q=a&q=b']) {
+    assert.equal((await fetch(base + '/api/search' + query)).status, 400)
+  }
+  assert.equal(
+    (await fetch(base + '/api/search', { method: 'POST' })).status,
+    405,
+  )
+})
+
+test('account data stays private and forged callbacks fail', async () => {
+  const status = await fetch(base + '/api/auth/status')
+  assert.match(status.headers.get('cache-control'), /no-store/)
+  assert.deepEqual(await status.json(), { configured: false, signedIn: false })
+  const callback = await fetch(
+    base + '/api/auth/callback?request_token=forged',
+    { redirect: 'manual' },
+  )
+  assert.equal(callback.status, 303)
+  assert.equal(callback.headers.get('location'), '/sign-in?error=denied')
+  assert.equal(
+    (
+      await fetch(base + '/api/auth/start', {
+        method: 'POST',
+        headers: { origin: 'https://example.org' },
+      })
+    ).status,
+    403,
+  )
+  assert.equal((await fetch(base + '/api/favorites')).status, 401)
+})
+
+test('both sitemaps describe only the available fallback pages', async () => {
+  for (const category of ['popular', 'top-rated']) {
+    const result = await fetch(base + '/api/sitemap-' + category)
+    assert.match(result.headers.get('content-type'), /application\/xml/)
+    const xml = await result.text()
+    assert.equal(xml.match(/<loc>/g).length, 2)
+    assert.ok(xml.includes('/movies/' + category + '/2</loc>'))
+  }
+})

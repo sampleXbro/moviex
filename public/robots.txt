@@ -1,7 +1,8 @@
-Sitemap: https://moviex.pp.ua/api/sitemap-top-rated
-Sitemap: https://moviex.pp.ua/api/sitemap-popular
-
 User-agent: *
-Allow: /*
+Allow: /
+Disallow: /api/auth/
+Disallow: /api/favorites
+Disallow: /api/search
 
-Disallow: /api/*
+Sitemap: https://moviex-black-six.vercel.app/api/sitemap-top-rated
+Sitemap: https://moviex-black-six.vercel.app/api/sitemap-popular

@@ -1,39 +1,56 @@
-import { withAuthCheck } from '../common/components/HOCs/withAuthCheck'
 import Head from 'next/head'
-import { Typography } from '@material-ui/core'
-import MoviesList from '../common/components/common/MoviesList'
-import React, { useEffect } from 'react'
-import { useDispatch } from 'react-redux'
-import {
-  getFavoriteMovies,
-  useFavoriteMovies,
-} from '../features/favoriteMoviesPage'
-import { useAuth } from '../features/authPage'
+import { useRouter } from 'next/router'
+import { useState, useEffect } from 'react'
+import type { Results } from '../common/types'
+import { useAccount } from '../common/components/Account'
+import MoviesList, { Pagination } from '../common/components/MoviesList'
 
-const Favorite = (): JSX.Element => {
-  const { data } = useFavoriteMovies()
-  const authData = useAuth()
-  const dispatch = useDispatch()
-
+export default function Favorite() {
+  const { ready, signedIn, local } = useAccount()
+  const router = useRouter()
+  const page = Number(router.query.page) || 1
+  const [remote, setRemote] = useState<Results | null>(null)
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
-    dispatch(getFavoriteMovies(authData.sessionId))
-  }, [dispatch, authData.sessionId])
-
+    if (!signedIn) return
+    const controller = new AbortController()
+    setFailed(false)
+    fetch('/api/favorites?page=' + page, { signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) throw new Error()
+        setRemote(await res.json())
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true)
+      })
+    return () => controller.abort()
+  }, [page, signedIn])
+  const movies = signedIn
+    ? remote?.page === page
+      ? remote.movies
+      : null
+    : local
   return (
     <>
       <Head>
-        <title>Moviex | Избранное</title>
+        <title>Избранное | Moviex</title>
       </Head>
-
-      <Typography variant={'h5'} align={'center'}>
-        ИЗБРАННОЕ
-      </Typography>
-      {!data.results.length && (
-        <Typography align={'center'}>В избранном пока пусто...</Typography>
+      <h1>Избранное</h1>
+      {ready && !signedIn && <p>Фильмы сохраняются в этом браузере.</p>}
+      {failed ? (
+        <p role='alert'>
+          Не удалось загрузить избранное. Попробуйте войти снова.
+        </p>
+      ) : !ready || !movies ? (
+        <p>Загрузка…</p>
+      ) : movies.length ? (
+        <MoviesList movies={movies} />
+      ) : (
+        <p>Откройте фильм и нажмите «В избранное».</p>
       )}
-      <MoviesList data={data} reversed />
+      {signedIn && remote && (
+        <Pagination base='/favorite?page=' page={page} pages={remote.pages} />
+      )}
     </>
   )
 }
-
-export default withAuthCheck(Favorite)

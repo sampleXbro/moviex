@@ -1,0 +1,44 @@
+header { position:sticky; top:0; z-index:2; background:var(--accent) }
+.bar,.bar nav,.brand,.profile,.search,.suggestions a { display:flex; align-items:center }
+.bar { gap:clamp(12px,2.5vw,36px); min-height:74px }
+.brand { font-size:1.45rem; font-weight:950; letter-spacing:-.06em; gap:9px }
+.brand span {
+  display:grid; place-items:center; width:31px; height:31px; padding-left:2px;
+  font-size:16px; border-radius:9px; color:var(--accent); background:var(--ink)
+}
+.bar nav { gap:clamp(14px,2vw,32px); font-weight:600; font-size:.96rem }
+.bar nav a { padding:9px 0; border-bottom:3px solid transparent }
+.bar nav a[aria-current],.bar nav a:hover { border-color:currentColor }
+.profile { justify-content:center; width:40px; height:40px; background:#ffffff56; border-radius:50%; flex-shrink:0 }
+.profile:hover { background:#ffffffaa }
+.search {
+  flex:1; min-width:0; max-width:325px; margin-left:auto; position:relative;
+  border-radius:10px; height:41px; background:#ffffffee; padding:0 12px; gap:9px
+}
+.search:focus-within { background:white; box-shadow:0 0 0 2px var(--ink) }
+.search svg { flex-shrink:0 }
+.search input { background:none; border:none; width:100%; min-width:0; padding:0; outline:0 }
+.suggestions {
+  position:absolute; top:calc(100% + 10px); right:0; width:min(425px,90vw); border-radius:12px;
+  max-height:60dvh; overflow:auto; background:white; box-shadow:0 12px 45px #18213133;
+  padding:6px; z-index:3; overscroll-behavior:contain
+}
+.suggestions a { gap:12px; padding:8px; border-radius:6px }
+.suggestions .poster { width:42px; flex-shrink:0 }
+.suggestions a span:last-child { margin-left:auto; color:var(--muted) }
+.suggestions a:hover,.suggestions a:focus-visible { background:#fff0d9 }
+.suggestions p,.suggestions button { width:100%; text-align:center; padding:12px 0; margin:0 }
+@media(max-width:930px){
+ .bar { flex-wrap:wrap; padding-top:12px; row-gap:6px }
+ .bar nav { order:4; width:100%; justify-content:center; gap:5vw }
+ .search { max-width:400px }
+}
+@media(max-width:600px){
+ .brand { font-size:1.1rem; gap:5px }
+ .brand span { width:24px;height:24px;font-size:12px;border-radius:6px }
+ .search { position:static; padding:0 9px; gap:4px; height:37px }
+ .search svg { width:16px }
+ .suggestions { left:4%; right:4%; width:92%; top:95% }
+ .profile { width:34px; height:34px }
+ .bar nav { justify-content:space-between; gap:0; font-size:clamp(.78rem,3.8vw,.94rem) }
+}

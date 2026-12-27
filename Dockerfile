@@ -1,38 +1,18 @@
-FROM node:14-alpine AS deps
-RUN apk add --no-cache libc6-compat
+FROM node:24-alpine AS builder
 WORKDIR /app
-COPY package.json yarn.lock ./
-RUN yarn install --frozen-lockfile
-
-FROM node:14-alpine AS builder
-WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
 COPY . .
-COPY --from=deps /app/node_modules ./node_modules
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npm run build && npm prune --omit=dev
 
-ENV GENERATE_SOURCEMAP false
-ARG API_KEY=0
-ENV NEXT_PUBLIC_API_KEY=$API_KEY
-
-RUN yarn build
-
-FROM node:14-alpine AS runner
+FROM node:24-alpine
 WORKDIR /app
-
-ENV NODE_ENV production
-
-RUN addgroup -g 1001 -S nodejs
-RUN adduser -S nextjs -u 1001
-
-COPY --from=builder /app/next.config.js ./
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+COPY --from=builder /app/package.json /app/next.config.mjs ./
 COPY --from=builder /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
-
-USER nextjs
-
+COPY --from=builder --chown=node:node /app/.next ./.next
+USER node
 EXPOSE 3000
-
-ENV NEXT_TELEMETRY_DISABLED 1
-
-CMD ["yarn", "start"]
+CMD ["npm", "start"]

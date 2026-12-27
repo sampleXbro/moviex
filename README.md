@@ -1,8 +1,19 @@
-#Moviex - TOP rated films app
-#First, run the development server:
+# Moviex
 
-npm run dev
-#or
-yarn dev
+A Russian-language Next.js movie catalog. Browse [Moviex](https://moviex-black-six.vercel.app/), search for a title, open its details and save favorites.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Development
+
+Use Node.js 24+ and npm. Run `npm ci`, then `npm run dev` and open [localhost:3000](http://localhost:3000). Run `npm run check` for unit tests, type checking and a production build. After building, `npm run test:integration` starts a temporary server and checks the public routes without credentials. Use `npm start` to serve the build.
+
+## Data and accounts
+
+- Put a TMDB v3 API key in `TMDB_API_KEY` or a read access token in `TMDB_READ_TOKEN` in `.env.local`. The token takes precedence. Do not use a public environment variable or pass keys as Docker build arguments.
+- Movie and list pages render on demand. Live results refresh hourly. When no credential is set or TMDB fails, browsing and search use a labeled 24-film collection. Its order is editorial and ratings are snapshots. A missing live title returns 404.
+- Signed-out favorites are local to the current browser. TMDB sign-in uses an approval redirect with a browser-bound request token and an HTTP-only session cookie. Account favorites stay separate. Sign out to return to the local list. Registration takes place on TMDB.
+- Vercel runs the Next.js preset with the repository root as the project root. Set the server credential in Preview and Production. Redeploy after changing variables. The production branch is `master`. Update `public/robots.txt` if changing the production domain.
+- For Docker, export the variable in the runtime environment before using `./build_and_run_moviex_docker.sh`.
+
+## Credits
+
+Movie data and images courtesy of [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.

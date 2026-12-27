@@ -1,0 +1,37 @@
+.heading { display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap }
+.films { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:32px 22px; margin-top:26px }
+.art { position:relative; border-radius:12px; overflow:hidden; background:#dfe3e7; box-shadow:0 3px 12px #142b4112 }
+.poster { width:100%; aspect-ratio:2/3; height:auto; object-fit:cover; background:#dae0e5; border-radius:inherit }
+.missing { display:grid; place-items:center; color:#657182; font-size:2em; font-weight:bold }
+.rating { display:inline-flex; align-items:center; gap:5px; background:#121820ee; color:white; padding:3px 9px; border-radius:6px; font-size:.87rem; font-weight:700; font-variant-numeric:tabular-nums }
+.rating span { color:#ffb324 }
+.art .rating { position:absolute; top:10px; left:10px }
+.film h2 { margin:13px 0 4px; letter-spacing:-.02em; font-size:1.08rem; overflow-wrap:anywhere }
+.film:hover h2 { text-decoration:underline; text-decoration-color:#ec8b00; text-underline-offset:4px }
+@media(prefers-reduced-motion:no-preference){
+ .art .poster { transition:transform .2s ease-out }
+ .film:hover .poster { transform:scale(1.035) }
+}
+.paging { display:flex; justify-content:center; gap:6px; margin-top:36px }
+.paging a { border-radius:9px; width:clamp(35px,10vw,44px); padding:10px 0; background:white; text-align:center; font-weight:600 }
+.paging a:hover { background:#fee4be }
+.paging a[aria-current] { background:var(--accent) }
+.detail { display:grid; grid-template-columns: minmax(200px,30%) 1fr; gap:clamp(20px,4vw,60px); max-width:1050px; margin:auto }
+.detail .poster { border-radius:12px }
+.detail .metadata { margin:7px 0 16px; font-size:1.1rem }
+.detail section { margin:30px 0 }
+.detail p { line-height:1.7 }
+.info { display:flex; gap:12px; align-items:center; margin:16px 0 }
+@media(max-width:1100px){ .films { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+@media(max-width:800px){ .films { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media(max-width:600px){
+ .films { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 14px; margin-top:18px }
+ .film h2 { font-size:.98rem; margin-top:9px }
+ .film .metadata { font-size:.83rem }
+ .detail { grid-template-columns:1fr }
+ .detail .poster { width:min(230px,70%); margin:auto }
+ .art .rating { top:7px; left:7px }
+}
+
+.player { display:block; width:100%; aspect-ratio:16/9; border:none; margin:16px 0 }
+.video { text-align:left }
