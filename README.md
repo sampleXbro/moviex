@@ -4,7 +4,7 @@ A Russian-language Next.js movie catalog. Browse [Moviex](https://moviex-black-s
 
 ## Development
 
-Use Node.js 24+ and npm. Run `npm ci`, then `npm run dev` and open [localhost:3000](http://localhost:3000). Run `npm run check` for unit tests, type checking and a production build. After building, `npm run test:integration` starts a temporary server and checks the public routes without credentials. Use `npm start` to serve the build.
+Use Node.js 24+ and npm. Run `npm ci`, then `npm run dev` and open [localhost:3000](http://localhost:3000). Run `npm run check` for unit tests, type checking and a production build. Install Chromium once with `npx playwright install --only-shell chromium`. After building, `npm run test:integration` starts a temporary server and checks the public routes and client-side movie navigation without credentials. Use `npm start` to serve the build.
 
 ## Data and accounts
 

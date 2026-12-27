@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { before, after, test } from 'node:test'
 import next from 'next'
+import { chromium } from 'playwright'
 
 process.env.TMDB_API_KEY = ''
 process.env.TMDB_READ_TOKEN = ''
@@ -113,4 +114,42 @@ test('detail pages expose related movie links without unverified player controls
   assert.equal(links.length, new Set(links).size)
   assert.doesNotMatch(html, /<iframe|class="video"/)
   assert.equal((await fetch(base + '/movies/' + links[0])).status, 200)
+})
+
+test('related movies keep one favorites toggle bound to the displayed film', async (t) => {
+  const browser = await chromium.launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage({ baseURL: base })
+  page.setDefaultTimeout(8000)
+  // Keep the test independent of external poster and video services.
+  await page.route('**/*', (route) =>
+    new URL(route.request().url()).origin === base
+      ? route.continue()
+      : route.abort(),
+  )
+  const toggle = page.locator('.detail button[aria-pressed]')
+  async function checkMovie(title, saved) {
+    await page
+      .getByRole('heading', { level: 1, name: title, exact: true })
+      .waitFor()
+    assert.equal(await toggle.count(), 1, title)
+    await page.locator('.detail button[aria-pressed]:enabled').waitFor()
+    assert.equal(await toggle.getAttribute('aria-pressed'), String(saved))
+  }
+
+  await page.goto('/movies/693134')
+  await checkMovie('Дюна: Часть вторая', false)
+  await toggle.click()
+  await checkMovie('Дюна: Часть вторая', true)
+
+  await page.locator('.similar a[href="/movies/438631"]').click()
+  await checkMovie('Дюна', false)
+  await page.locator('.similar a[href="/movies/693134"]').click()
+  await checkMovie('Дюна: Часть вторая', true)
+  await page.goBack()
+  await checkMovie('Дюна', false)
+  await page.goForward()
+  await checkMovie('Дюна: Часть вторая', true)
+  await toggle.click()
+  await checkMovie('Дюна: Часть вторая', false)
 })

@@ -22,7 +22,7 @@ export const getStaticProps: GetStaticProps<MovieDetails> = async ({
 
 export default function MoviePage({ film, similar }: MovieDetails) {
   return (
-    <article className='movie-page'>
+    <article key={film.id} className='movie-page'>
       <div className='detail'>
         <Head>
           <title>{film.title + ' | Moviex'}</title>
@@ -37,12 +37,12 @@ export default function MoviePage({ film, similar }: MovieDetails) {
             <Rating value={film.rating} />
             {[film.release, film.genres.join(', ')].filter(Boolean).join(' · ')}
           </div>
-          <FavoriteButton key={film.id} film={film} />
+          <FavoriteButton film={film} />
           <p>{film.overview || 'Описание пока недоступно.'}</p>
           {film.budget && (
             <p>Бюджет: {film.budget.toLocaleString('ru-RU')} USD</p>
           )}
-          <Videos key={film.id} items={film.videos} />
+          <Videos items={film.videos} />
           <a
             className='source'
             href={'https://www.themoviedb.org/movie/' + film.id}
